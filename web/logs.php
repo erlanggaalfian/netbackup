@@ -266,8 +266,8 @@ async function deleteSelectedLogs() {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
             'action': 'delete_selected',
-            'ids': selectedIds.join(','), 
-            'csrf': csrfToken
+            'ids': selectedIds.join(','),
+            'csrf': (window.getCsrfToken ? window.getCsrfToken() : csrfToken)
         })
     })
     .then(res => res.json())
@@ -302,7 +302,7 @@ async function clearAllLogs() {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
             'action': 'clear_all',
-            'csrf': csrfToken
+            'csrf': (window.getCsrfToken ? window.getCsrfToken() : csrfToken)
         })
     })
     .then(res => res.json())

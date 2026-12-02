@@ -14,6 +14,24 @@
 <script src="/web/js/auto-filter.js"></script>
 
 <script>
+// Token CSRF segar untuk AJAX: baca dari cookie csrf_token (selalu sinkron
+// dengan sesi), fallback ke input tersembunyi bila cookie tidak ada. Token
+// yang tertanam di HTML bisa basi bila sesi berganti setelah halaman dimuat.
+window.getCsrfToken = function () {
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim();
+        if (p.indexOf('csrf_token=') === 0) {
+            return decodeURIComponent(p.substring('csrf_token='.length));
+        }
+    }
+    var el = document.getElementById('csrf-token');
+    if (el && el.value) return el.value;
+    return (typeof csrfToken !== 'undefined' && csrfToken) ? csrfToken : '';
+};
+</script>
+
+<script>
 (function () {
     const navbar = document.getElementById('main-navbar');
     const panel = document.getElementById('navbar-mobile-panel');

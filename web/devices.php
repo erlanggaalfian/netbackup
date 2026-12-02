@@ -383,19 +383,27 @@ async function manualBackup(deviceId, deviceName, button) {
         : confirm(`Backup manual "${deviceName}"?`);
     if (!ok) return;
     button.disabled = true; button.innerHTML = '...';
-    const csrf = document.getElementById('csrf-token').value;
     const sshElement = document.getElementById(`ssh-status-${deviceId}`);
     if (sshElement) sshElement.innerHTML = '<span class="badge blue">Proses...</span>';
 
-    try {
-        setLoading(button, true);
-        const response = await fetch('backup_manual.php', {
+    const postBackup = async () => {
+        const csrf = window.getCsrfToken ? window.getCsrfToken() : document.getElementById('csrf-token').value;
+        return fetch('backup_manual.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `device_id=${deviceId}&csrf=${csrf}&api=1` 
+            body: `device_id=${deviceId}&csrf=${encodeURIComponent(csrf)}&api=1`
         });
-        const data = await response.json();
-        showToast(data.success ? `Berhasil! File: ${data.filename}` : `Gagal: ${data.error}`, data.success ? 'success' : 'error');
+    };
+
+    try {
+        setLoading(button, true);
+        let response = await postBackup();
+        let data = await response.json().catch(() => ({}));
+        if (response.status === 400 && /csrf/i.test(data.error || '')) {
+            response = await postBackup();
+            data = await response.json().catch(() => ({}));
+        }
+        showToast(data.success ? `Berhasil! File: ${data.filename}` : `Gagal: ${data.error || 'Error tidak diketahui'}`, data.success ? 'success' : 'error');
     } catch (e) { showToast('Error koneksi API', 'error'); }
     finally { setLoading(button, false); button.innerHTML = 'Backup'; checkDeviceStatus(deviceId); }
 }
